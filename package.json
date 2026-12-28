@@ -27,14 +27,28 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc",
-    "test": "vitest --run",
-    "selftest": "npm run build && node dist/cli.js selftest",
-    "prepublishOnly": "npm run build && npx vitest run"
+    "test": "npm run check && npm run test:units",
+    "check": "coreforge check",
+    "sync": "coreforge sync",
+    "sync:check": "coreforge sync --check",
+    "build": "coreforge build",
+    "build:verify": "coreforge build --verify",
+    "build:lib": "tsc",
+    "build:cjs": "npm run build:lib",
+    "lint:packs": "coreforge lint-packs",
+    "update": "coreforge update",
+    "update:check": "coreforge update --check",
+    "doctor": "coreforge doctor",
+    "test:units": "vitest --run",
+    "release:check": "coreforge publish declare --check",
+    "selftest": "npm run build:lib && node dist/cli.js selftest",
+    "docs": "cd docs && bundle exec jekyll build",
+    "prepublishOnly": "npm run build:lib && npx vitest run && npm run sync:check"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
     "coreforge": "^1.11.1",
+    "packstruct": "1.1.5",
     "typescript": "^5.7.2",
     "vitest": "^3.0.5"
   },
