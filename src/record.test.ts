@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -142,6 +142,24 @@ describe('the counter survives a crash', () => {
     const path = tick()
     writeFileSync(path, 'not a number')
     expect(() => new MonoTick(path)).toThrow(/refusing to reset it to 0/)
+  })
+
+  it('leaves no temporary file behind when the rename fails', () => {
+    const path = tick()
+    const dir = dirname(path)
+    const counter = new MonoTick(path)
+    // A directory where the counter file should be makes the rename fail after
+    // the temporary has been written.
+    mkdirSync(path)
+    expect(() => counter.next()).toThrow()
+    expect(readdirSync(dir)).toEqual(['.tick'])
+    expect(counter.value).toBe(0)
+  })
+
+  it('names a directory where the counter should be', () => {
+    const path = tick()
+    mkdirSync(path)
+    expect(() => new MonoTick(path)).toThrow(/is a directory, not a counter/)
   })
 
   it('leaves no temporary file behind', () => {

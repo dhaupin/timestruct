@@ -9,4 +9,17 @@
 
 ### Changed
 
+- `MonoTick` is documented as one writer at a time. Two processes calling
+  `next()` on one path read the same value and both write the next one, and a
+  lock is the only cure; a store that hands numbers to parallel agents needs a
+  reservation allocator (`@creadev.org/tasks`), not a file.
 - `lint()` reads `"mono": null` as an absent counter rather than a malformed one, because the Python dialect wrote that for records with no tick and those files are already on disk.
+
+- `MonoTick.next()` leaves no temporary file behind when the rename fails. The
+  temporary was written, the rename threw, and `.timestruct-<pid>-<ms>.tmp`
+  stayed in the directory next to the counter.
+- `MonoTick` fsyncs the directory after the rename, so the rename itself is
+  durable. Without it the bytes were on disk while the name could still point at
+  the old number - the crash the class is named for.
+- `MonoTick` names a directory where the counter should be, instead of passing
+  up a raw `EISDIR` that describes the syscall rather than the mistake.
