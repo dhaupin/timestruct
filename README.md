@@ -42,30 +42,67 @@ a reconciliation problem.
 6. **Human times are constraints, machine times are facts.** "Until 6:09 EST" converts to an instant
    once, at the start; every later comparison uses the instant.
 
-## The reference implementation
+## The package
 
-`timestruct.py`, standard library only:
+`timestruct` - TypeScript, no dependencies, `Intl` for the zone database:
+
+```ts
+import { MonoTick, lint, record, refusals, stamp, parseStamp } from 'timestruct'
+
+const tick = new MonoTick('.tick')                 // write, fsync, atomic rename
+const r = record({ kind: 'tick', clock: 'sandbox:date -u', tick: tick.next() })
+r.wall                                             // 2026-12-27T11:24:07Z (America/New_York 06:24, EST)
+
+parseStamp(r.wall)?.local                          // 06:24 - the halves are checked against each other
+refusals(lint([r]))                                // [] - or the reasons it cannot be trusted
+```
+
+```sh
+npm i timestruct
+timestruct stamp --zone Asia/Kolkata --at 2026-12-27T11:24:07Z
+timestruct parse "2026-12-27T11:24:07Z (America/New_York 06:24, EST)"
+timestruct lint records.jsonl            # exits 1 on a record it refuses
+timestruct selftest
+```
+
+`lint` refuses exactly what cannot be trusted: no clock source, a wall stamp
+that is not both halves, halves that disagree with each other, a counter that
+does not advance (or is used twice), and a measured skew past an hour. A skew
+past a minute is carried as a warning. A `clock` of `unknown` passes: a record
+that says it does not know is more useful than a confident stale hour.
+
+Reading a stamp back is what makes "one wire format" a property rather than an
+aspiration. `parseStamp` refuses `2026-12-27T11:24:07Z (America/New_York 13:24,
+EST)` - the record that looks authoritative and is not - and it refuses a bare
+instant, which is a different format and not a shorter one. Half-hour zones
+(`Asia/Kolkata 16:54, GMT+5:30`) and DST boundaries are in the test suite
+because a format that only handles the zones its author lives in is not a
+format.
+
+## The reference implementation (Python)
+
+`timestruct.py`, standard library only, kept as the readable statement of the
+rules:
 
 ```python
 from timestruct import stamp, record, lint, MonoTick, skew
 
-t = MonoTick(".tick")                      # survives a crash: write, fsync, atomic replace
+t = MonoTick(".tick")
 r = record("tick", "sandbox:date -u", t.next())
-print(r["wall"])                           # 2026-12-27T11:24:07Z (America/New_York 06:24, EST)
-print(lint([r]))                           # [] - or the reasons it cannot be trusted
+print(r["wall"])
+print(lint([r]))
 ```
 
 ```sh
 python3 timestruct.py        # selftest: a good record, a missing clock, a backwards counter, a 2h skew
 ```
 
-`lint` refuses exactly four things: no clock source, a wall stamp that is not both halves, a counter that
-does not advance, and a skew beyond an hour. Everything else is style.
-
 ## Status
 
-Sketch plus a working reference implementation and its selftest. Not published, no version number, no
-dependency. The intent is to release through `coreforge`: it needs the repo's stamp and the workflow it
-generates, and the linter above is the only thing that has to run. A CI check that fails a commit whose
-records carry no clock source is the first useful automation, and it should be coreforge's to own rather
-than this repo's.
+`0.1.0`: the wire format, a counter that survives a crash, the linter, and a CLI - 29 tests,
+no runtime dependencies, and the Python reference kept beside it.
+
+Not yet released. The next steps are the `coreforge` stamp for this repo (so it has the workflow the
+family uses) and the CI gate: `timestruct lint` against the records a PR adds. `@creadev.org/tasks`
+is the first intended consumer - a task row's `created` wants a two-half stamp, and a claim's lease
+wants a duration that is not measured by the clock it is policing.
