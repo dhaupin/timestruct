@@ -114,6 +114,10 @@ release works when the registry is not what you want:
 npm i https://github.com/dhaupin/timestruct/releases/download/v0.9.0/timestruct-0.9.0.tgz
 ```
 
+The spec, the rules and the reasoning are at [timestruct.creadev.org](https://timestruct.creadev.org);
+they are not in the tarball, because a package that ships its website is a package carrying
+someone else's fonts.
+
 ## Status
 
 `0.9.0`: the wire format, a counter that survives a crash, the linter, and a CLI - 29 tests, no

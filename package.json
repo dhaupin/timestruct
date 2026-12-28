@@ -20,9 +20,6 @@
     "README.md",
     "LICENSE",
     "CHANGELOG.md",
-    "docs/spec.md",
-    "docs/rules.md",
-    "docs/why.md",
     "timestruct.py"
   ],
   "engines": {
