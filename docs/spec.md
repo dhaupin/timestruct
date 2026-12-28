@@ -64,6 +64,12 @@ it back checks the halves against each other: a stamp whose local reading is not
 what its instant is in its own zone is refused, because that is exactly the
 record that looks authoritative and is not.
 
+The reader also derives the calendar date in the stamp's zone. That date is not
+on the wire - it is the same three facts - but a consumer that needs a date (a
+task row, a log filename) must take it from the zoned half rather than from the
+instant, because the UTC date is the wrong day for part of every evening in any
+zone west of Greenwich.
+
 Writing a format you cannot read is how "epoch 2 finished at 09:41" happens, so
 the package ships the reader.
 
