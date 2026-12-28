@@ -85,4 +85,24 @@ describe('reading a stamp back is how the format becomes a property', () => {
     expect(parsed?.zone).toBe('America/New_York')
     expect(parsed?.local).toBe('06:24')
   })
+
+  it('gives the day the human beside that clock is having, not the UTC day', () => {
+    // 01:30 UTC on the 28th is still the evening of the 27th in New York. A
+    // consumer that needs a calendar date (a task row, a log filename) must not
+    // re-derive it from `toISOString()`, which answers the other day.
+    const evening = parseStamp('2026-12-28T01:30:00Z (America/New_York 20:30, EST)')
+    expect(evening?.date).toBe('2026-12-27')
+    expect(evening?.instant.toISOString().slice(0, 10)).toBe('2026-12-28')
+
+    const sameInstant = parseStamp('2026-12-28T01:30:00Z (Asia/Kolkata 07:00, GMT+5:30)')
+    expect(sameInstant?.date).toBe('2026-12-28')
+    expect(sameInstant?.date).not.toBe(evening?.date)
+  })
+
+  it('carries the date through a round trip without reading it off the wire', () => {
+    const at = new Date('2026-03-08T06:30:00Z')
+    const parsed = parseStamp(stamp(at, 'America/New_York'))
+    expect(parsed?.date).toBe('2026-03-08')
+    expect(parsed?.local).toBe('01:30')
+  })
 })

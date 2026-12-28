@@ -19,6 +19,8 @@ export interface Stamp {
   zone: string
   /** `HH:MM` in `zone`. */
   local: string
+  /** `YYYY-MM-DD` in `zone` - the day the human beside that clock is having. */
+  date: string
   /** `EST`, `GMT+5`, `+0545` - whatever the zone calls itself then. */
   abbrev: string
   /** The canonical text, reconstructed. */
@@ -36,6 +38,7 @@ const atSecond = (at: Date): string => at.toISOString().replace(/\.\d{3}Z$/, 'Z'
 
 interface LocalReading {
   local: string
+  date: string
   abbrev: string
 }
 
@@ -44,6 +47,9 @@ function reading(dt: Date, zone: string): LocalReading {
   try {
     parts = new Intl.DateTimeFormat('en-US', {
       timeZone: zone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23',
@@ -55,7 +61,8 @@ function reading(dt: Date, zone: string): LocalReading {
   const get = (type: string): string => parts.find((part) => part.type === type)?.value ?? ''
   const hour = get('hour').padStart(2, '0')
   const minute = get('minute').padStart(2, '0')
-  return { local: `${hour}:${minute}`, abbrev: get('timeZoneName') || 'unknown' }
+  const date = `${get('year')}-${get('month').padStart(2, '0')}-${get('day').padStart(2, '0')}`
+  return { local: `${hour}:${minute}`, date, abbrev: get('timeZoneName') || 'unknown' }
 }
 
 export function isZone(zone: string): boolean {
@@ -97,7 +104,7 @@ export function parseStamp(text: string): Stamp | null {
   if (Number.isNaN(instant.getTime()) || atSecond(instant) !== instantText) return null
   const actual = reading(instant, zone)
   if (actual.local !== local) return null
-  return { instant, zone, local, abbrev, text: `${instantText} (${zone} ${local}, ${abbrev})` }
+  return { instant, zone, local, date: actual.date, abbrev, text: `${instantText} (${zone} ${local}, ${abbrev})` }
 }
 
 /** Why a stamp cannot be trusted, named, or `null` when it can. */

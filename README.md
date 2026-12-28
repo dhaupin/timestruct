@@ -6,6 +6,9 @@ Agents and humans keep different clocks and each treats its own as the truth. Th
 refusal to let two clocks claim the same fact: a wire format, a logical order, and a linter that
 rejects a record whose provenance is missing.
 
+Site: <https://timestruct.creadev.org>. Docs: <https://docs.creadev.org/timestruct>.
+On npm: <https://www.npmjs.com/package/timestruct>. Built by [Creadev.org](https://creadev.org).
+
 ## The dilation it was written for
 
 Same evening, same agent, four answers to "what time is it":
@@ -54,11 +57,12 @@ const r = record({ kind: 'tick', clock: 'sandbox:date -u', tick: tick.next() })
 r.wall                                             // 2026-12-27T11:24:07Z (America/New_York 06:24, EST)
 
 parseStamp(r.wall)?.local                          // 06:24 - the halves are checked against each other
+parseStamp(r.wall)?.date                           // 2026-12-27 - the day in that zone, not the UTC one
 refusals(lint([r]))                                // [] - or the reasons it cannot be trusted
 ```
 
 ```sh
-npm i timestruct
+npm i timestruct            # https://www.npmjs.com/package/timestruct
 timestruct stamp --zone Asia/Kolkata --at 2026-12-27T11:24:07Z
 timestruct parse "2026-12-27T11:24:07Z (America/New_York 06:24, EST)"
 timestruct lint records.jsonl            # exits 1 on a record it refuses
@@ -120,12 +124,14 @@ someone else's fonts.
 
 ## Status
 
-`0.9.0`: the wire format, a counter that survives a crash, the linter, and a CLI - 29 tests, no
+`0.9.0`: the wire format, a counter that survives a crash, the linter, and a CLI - 31 tests, no
 runtime dependencies, and the Python reference kept beside it. The landed half is this repo's shell:
 the docs lane, the landing, and the publish ladder.
 
 `0.9.0` is the manual cut - the first time these bytes exist outside this machine. `1.0.0` is the
 first OIDC cut, when the ladder publishes from a tag with no token anywhere.
 
-`@creadev.org/tasks` is the first intended consumer: a task row's `created` wants a two-half stamp,
-and a claim's lease wants a duration that is not measured by the clock it is policing.
+`@creadev.org/tasks` is the first intended consumer: a task row's `updated` wants the date half of a
+stamp rather than `new Date().toISOString().slice(0, 10)`, which is the UTC day and names no clock; a
+claim's lease wants a tick count that is not measured by the clock it is policing. Both are exercised
+against the published packages, not against a fixture.
