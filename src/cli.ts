@@ -8,9 +8,21 @@
  */
 
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { DEFAULT_ZONE, parseStamp, stamp, stampProblem } from './stamp.js'
 import { lint, refusals, type TimestampRecord } from './record.js'
 import { selftest } from './index.js'
+
+// Read from the shipped manifest, not a literal: `--version` printed 0.1.0
+// through a 0.9.0 pack because the number lived in two places.
+function packagedVersion(): string {
+  try {
+    const manifest = fileURLToPath(new URL('../package.json', import.meta.url))
+    return (JSON.parse(readFileSync(manifest, 'utf8')) as { version?: string }).version ?? '0.0.0'
+  } catch {
+    return '0.0.0'
+  }
+}
 
 const USAGE = `timestruct - one timestamp, two halves, and a clock that names itself
 
@@ -43,11 +55,20 @@ function parseArgs(argv: string[]): { command: string; positional: string[]; fla
 
 function main(argv: string[]): number {
   const { command, positional, flags } = parseArgs(argv)
+  if (command && flags.help === 'true') {
+    process.stdout.write(USAGE)
+    return 0
+  }
   switch (command) {
     case '--version':
     case '-v':
     case 'version':
-      process.stdout.write('0.1.0\n')
+      process.stdout.write(`${packagedVersion()}\n`)
+      return 0
+    case 'help':
+    case '--help':
+    case '-h':
+      process.stdout.write(USAGE)
       return 0
     case 'stamp': {
       const at = flags.at ? new Date(flags.at) : undefined
