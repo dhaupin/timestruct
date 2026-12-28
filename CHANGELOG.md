@@ -8,6 +8,19 @@ An entry is a file in `changelog.d/` - a `### <type>` heading and at least one b
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-28
+
+### Added
+- `Stamp.date`: the calendar day in the stamp's own zone (`YYYY-MM-DD`), next to `local` and `abbrev`.
+- The date a bare instant yields is the UTC one, which is the previous day for a New Yorker every evening; the stamp's date half is the one that knows which clock it is.
+- The consumer contract, tested rather than described: a pairing suite runs the published tarballs of `timestruct` and `@creadev.org/tasks` together and asserts that a stamp's date half fills a `YYYY-MM-DD` cell, that a whole stamp in that cell is refused `bad-date` by both the parser and the CLI, that a stale clock is `skew-refused`, and that ticks order claims across a wall-clock jump.
+
+### Changed
+- The API is frozen at 1.0.0: `stamp`, `parseStamp`, `stampProblem`, `record`, `lint`, `refusals`, `MonoTick` and the CLI keep their shapes.
+- `Stamp.date` lands before the freeze - `YYYY-MM-DD` in the stamp's own zone, from the same `Intl` reading that validates the local half.
+- Releases publish through npm Trusted Publishing (OIDC) from `publish.yml`, so the registry artifact carries a provenance attestation. No publish token exists in this repo.
+- The toolchain moved under the frozen API: TypeScript 7.1 (emits the shipped `dist/`), vitest 5.1, `@types/node` 26, packstruct 1.2.
+
 ## [0.9.0] - 2026-12-28
 
 ### Added
