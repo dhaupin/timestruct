@@ -115,7 +115,7 @@ The registry tarball is the same bytes the GitHub release attaches, so a pinned 
 release works when the registry is not what you want:
 
 ```sh
-npm i https://github.com/dhaupin/timestruct/releases/download/v1.0.1/timestruct-1.0.1.tgz
+npm i https://github.com/dhaupin/timestruct/releases/download/v1.0.6/timestruct-1.0.6.tgz
 ```
 
 The spec, the rules and the reasoning live at [docs.creadev.org/timestruct](https://docs.creadev.org/timestruct/);
@@ -124,11 +124,11 @@ someone else's fonts.
 
 ## Status
 
-`1.0.1`: the wire format, a counter that survives a crash, the linter, and a CLI - 31 tests, no
+`1.0.6`: the wire format, a counter that survives a crash, the linter, and a CLI - 31 tests, no
 runtime dependencies, and the Python reference kept beside it. The landed half is this repo's shell:
 the docs lane, the landing, and the publish ladder.
 
-The API is frozen here. `1.0.1` is the first OIDC cut: the ladder publishes from a tag with no token
+The API is frozen here. `1.0.6` is the first OIDC cut: the ladder publishes from a tag with no token
 anywhere, and the registry artifact carries a provenance attestation naming this repository and this
 workflow. `stamp`/`parseStamp`/`record`/`lint`/`MonoTick` keep their shapes from here on, and
 `Stamp.date` arrived before the freeze because the first consumer needed the day, not the instant.

@@ -8,12 +8,13 @@ An entry is a file in `changelog.d/` - a `### <type>` heading and at least one b
 
 ## [Unreleased]
 
-## [1.0.1] - 2026-12-28
+## [1.0.6] - 2026-12-28
 
-`1.0.0` will never be on npm: the registry answers "Cannot publish over previously published
-version \"1.0.0\"" because the name carries a `1.0.0` time entry from 2019-11-30, published by a
-previous owner of it and since removed from `versions`. npm does not allow a version that ever
-existed to be published again, so the freeze takes the next number: same tree, version moved.
+`1.0.0` through `1.0.5` will never be on npm, and none of them ever were ours: the name carries
+their `time` entries (2019-11-30 to 2019-12-08) from a previous owner, every one of those
+versions unpublished since. npm keeps the record of a version that existed and refuses to
+publish it again, so the freeze takes the first free number in the line. The tree is the same
+as it would have been at `1.0.0`; only the version moved.
 
 ### Added
 - `Stamp.date`: the calendar day in the stamp's own zone (`YYYY-MM-DD`), next to `local` and `abbrev`.
