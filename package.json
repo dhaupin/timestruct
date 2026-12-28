@@ -1,6 +1,6 @@
 {
   "name": "timestruct",
-  "version": "0.1.0",
+  "version": "0.9.0",
   "description": "One timestamp, two halves, and a clock that names itself - a wire format, a logical order, and a linter for records whose provenance is missing",
   "type": "module",
   "license": "MIT",
@@ -13,38 +13,39 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
-    "src",
-    "timestruct.py",
     "README.md",
-    "docs",
-    "CHANGELOG.md"
+    "LICENSE",
+    "CHANGELOG.md",
+    "timestruct.py"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
   },
   "scripts": {
-    "test": "npm run check && npm run test:units",
-    "check": "coreforge check",
-    "sync": "coreforge sync",
-    "sync:check": "coreforge sync --check",
     "build": "coreforge build",
-    "build:verify": "coreforge build --verify",
-    "build:lib": "tsc",
     "build:cjs": "npm run build:lib",
-    "lint:packs": "coreforge lint-packs",
-    "update": "coreforge update",
-    "update:check": "coreforge update --check",
+    "build:lib": "tsc",
+    "build:verify": "coreforge build --verify",
+    "build:web": "npm run build --prefix web",
+    "check": "coreforge check",
+    "docs": "cd docs && bundle exec jekyll build",
     "doctor": "coreforge doctor",
-    "test:units": "vitest --run",
+    "lint:packs": "coreforge lint-packs",
+    "prepack": "npm run build:lib",
+    "prepublishOnly": "npm run build:lib && npx vitest run && npm run sync:check",
     "release:check": "coreforge publish declare --check",
     "selftest": "npm run build:lib && node dist/cli.js selftest",
-    "docs": "cd docs && bundle exec jekyll build",
-    "prepublishOnly": "npm run build:lib && npx vitest run && npm run sync:check",
-    "build:web": "npm run build --prefix web"
+    "sync": "coreforge sync",
+    "sync:check": "coreforge sync --check",
+    "test": "npm run check && npm run test:units",
+    "test:units": "vitest --run",
+    "update": "coreforge update",
+    "update:check": "coreforge update --check"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

@@ -18,10 +18,11 @@ One post per release, named `announcing-vX.Y.Z.md`, living in `docs/discussions/
 
 ## The index
 
-Add a row here for each release post as it ships, newest first by version:
+Newest first by version. A row appears when its post does, and its live cell flips from
+`staged - not on npm yet` to `<date> on npm` in the commit that publishes it.
 
-```text
-| [Announcing vX.Y.Z](discussions/announcing-vX.Y.Z/) | X.Y.Z | <date> on npm |
-```
+| post | version | live |
+| --- | --- | --- |
+| [Announcing v0.9.0](/timestruct/discussions/announcing-v0.9.0/) | 0.9.0 | 2026-12-28 on npm |
 
-`check-discussion` refuses a post with no row, a row with no post, and a `live` cell that is neither `<date> on npm` nor `staged - not on npm yet`.
+`check-discussion` refuses a post with no row, a row with no post, and a `live` cell that is neither a dated `on npm` nor `staged - not on npm yet`.

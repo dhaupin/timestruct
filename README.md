@@ -97,12 +97,35 @@ print(lint([r]))
 python3 timestruct.py        # selftest: a good record, a missing clock, a backwards counter, a 2h skew
 ```
 
+## Install
+
+```sh
+npm i timestruct
+```
+
+ESM, no runtime dependencies, `Intl` for the zone database. `import` works on Node 20+;
+`require()` works on Node 20.19+/22.12+ (the `require(esm)` floor, which is why `engines` says so).
+Types ship with the package and resolve under `strict` + `nodenext`.
+
+The registry tarball is the same bytes the GitHub release attaches, so a pinned install from the
+release works when the registry is not what you want:
+
+```sh
+npm i https://github.com/dhaupin/timestruct/releases/download/v0.9.0/timestruct-0.9.0.tgz
+```
+
+The spec, the rules and the reasoning are at [timestruct.creadev.org](https://timestruct.creadev.org);
+they are not in the tarball, because a package that ships its website is a package carrying
+someone else's fonts.
+
 ## Status
 
-`0.1.0`: the wire format, a counter that survives a crash, the linter, and a CLI - 29 tests,
-no runtime dependencies, and the Python reference kept beside it.
+`0.9.0`: the wire format, a counter that survives a crash, the linter, and a CLI - 29 tests, no
+runtime dependencies, and the Python reference kept beside it. The landed half is this repo's shell:
+the docs lane, the landing, and the publish ladder.
 
-Not yet released. The next steps are the `coreforge` stamp for this repo (so it has the workflow the
-family uses) and the CI gate: `timestruct lint` against the records a PR adds. `@creadev.org/tasks`
-is the first intended consumer - a task row's `created` wants a two-half stamp, and a claim's lease
-wants a duration that is not measured by the clock it is policing.
+`0.9.0` is the manual cut - the first time these bytes exist outside this machine. `1.0.0` is the
+first OIDC cut, when the ladder publishes from a tag with no token anywhere.
+
+`@creadev.org/tasks` is the first intended consumer: a task row's `created` wants a two-half stamp,
+and a claim's lease wants a duration that is not measured by the clock it is policing.
