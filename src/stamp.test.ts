@@ -54,17 +54,44 @@ describe('reading a stamp back is how the format becomes a property', () => {
     expect(stampProblem('2026-12-27T11:24:07Z')).toMatch(/no local half/)
   })
 
+  it('refuses a day that does not exist rather than letting Date roll it over', () => {
+    expect(parseStamp('2026-02-30T00:00:00Z (UTC 00:00, UTC)')).toBeNull()
+    expect(stampProblem('2026-02-30T00:00:00Z (UTC 00:00, UTC)')).toMatch(/not a real instant/)
+  })
+
+  it('refuses an instant the wire format cannot carry instead of writing it', () => {
+    // Year 275760 serialises as `+275760-09-13T00:00:00Z`, which this module
+    // cannot read back; writing it would break "never write what you cannot read".
+    expect(() => stamp(new Date(8640000000000000), 'UTC')).toThrow(/outside the wire format/)
+  })
+
+  it('round-trips every zone Intl knows, in both seasons', () => {
+    const zones = Intl.supportedValuesOf('timeZone')
+    const failures: string[] = []
+    for (const zone of zones) {
+      for (const when of [at('2026-07-01T16:00:00Z'), at('2026-01-15T16:00:00Z')]) {
+        const text = stamp(when, zone)
+        if (!parseStamp(text)) failures.push(text)
+      }
+    }
+    expect(failures).toEqual([])
+  })
+
   it('refuses halves that disagree - the record that looks authoritative and is not', () => {
     const text = '2026-12-27T11:24:07Z (America/New_York 13:24, EST)'
     expect(parseStamp(text)).toBeNull()
     expect(stampProblem(text)).toMatch(/halves disagree/)
   })
 
-  it('refuses an abbreviation the zone does not use at that instant', () => {
+  it('corrects an abbreviation the zone does not use at that instant', () => {
+    // December in New York is EST, and this stamp says EDT. It is accepted - the
+    // name comes from Intl and can differ between ICU versions - but the reading
+    // handed back is the zone's, so the wrong half cannot travel on as measured.
     const text = '2026-12-27T11:24:07Z (America/New_York 06:24, EDT)'
-    expect(parseStamp(text)).not.toBeNull()
-    // The abbreviation is a reading, not an input: it is accepted as written
-    // because Intl names it, but a *local* that disagrees is not.
+    const parsed = parseStamp(text)
+    expect(parsed?.abbrev).toBe('EST')
+    expect(parsed?.text).toBe('2026-12-27T11:24:07Z (America/New_York 06:24, EST)')
+    // A *local* that disagrees is a different matter, and is refused.
     expect(parseStamp('2026-12-27T11:24:07Z (America/New_York 07:24, EDT)')).toBeNull()
   })
 

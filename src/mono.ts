@@ -31,7 +31,13 @@ export class MonoTick {
     // A counter nobody can read is not zero: starting over would hand out a
     // number an older record already used, which breaks the one invariant.
     if (!/^\d+$/.test(text)) throw new Error(`timestruct: ${path} is not a counter ("${text.slice(0, 20)}"); refusing to reset it to 0`)
-    return Number(text)
+    const value = Number(text)
+    // Past 2^53 `+ 1` is the same number, so `next()` would hand out the value
+    // it already gave: the counter would look alive and never advance.
+    if (!Number.isSafeInteger(value)) {
+      throw new Error(`timestruct: ${path} holds ${text}, past the largest exact integer; refusing to count with it`)
+    }
+    return value
   }
 
   /** The last number handed out, without taking one. */
@@ -41,6 +47,9 @@ export class MonoTick {
 
   next(): number {
     const next = this.value_ + 1
+    if (!Number.isSafeInteger(next)) {
+      throw new Error(`timestruct: ${this.path} cannot go past ${this.value_}; the next number is not exact`)
+    }
     const tmp = join(dirname(this.path), `.timestruct-${process.pid}-${Date.now()}.tmp`)
     const fd = openSync(tmp, 'w')
     try {

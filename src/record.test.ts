@@ -25,6 +25,22 @@ describe('records name their clock', () => {
   })
 })
 
+describe('a record cannot be talked out of its own halves', () => {
+  it('ignores a caller that passes the fields it derives', () => {
+    const forged = record({
+      kind: 'tick',
+      clock: 'sandbox',
+      at: at('2026-12-27T11:24:07Z'),
+      wall: '1999-01-01T00:00:00Z (UTC 00:00, UTC)',
+      mono: 7,
+      skew_s: 99999,
+    } as never)
+    expect(forged.wall).toBe(wall)
+    expect(forged.mono).toBeUndefined()
+    expect(forged.skew_s).toBeUndefined()
+  })
+})
+
 describe('the linter refuses what cannot be trusted and nothing about style', () => {
   const good = (): TimestampRecord[] => [
     record({ kind: 'tick', clock: 'sandbox:date -u', tick: 1, at: at('2026-12-27T11:24:07Z') }),
@@ -108,6 +124,20 @@ describe('the counter survives a crash', () => {
     expect(b.next()).toBe(2)
   })
 
+  it('refuses a counter past the largest exact integer instead of stalling', () => {
+    const path = tick()
+    writeFileSync(path, String(Number.MAX_SAFE_INTEGER + 2))
+    expect(() => new MonoTick(path)).toThrow(/past the largest exact integer/)
+  })
+
+  it('refuses to hand out a number it cannot count past', () => {
+    const path = tick()
+    writeFileSync(path, String(Number.MAX_SAFE_INTEGER))
+    const counter = new MonoTick(path)
+    expect(() => counter.next()).toThrow(/cannot go past/)
+    expect(readFileSync(path, 'utf8')).toBe(String(Number.MAX_SAFE_INTEGER))
+  })
+
   it('refuses a corrupt counter instead of resetting it to zero', () => {
     const path = tick()
     writeFileSync(path, 'not a number')
@@ -119,5 +149,28 @@ describe('the counter survives a crash', () => {
     new MonoTick(path).next()
     new MonoTick(path).next()
     expect(readdirSync(dirname(path))).toEqual(['.tick'])
+  })
+})
+
+describe('a record that arrived as JSON is checked by its values, not its types', () => {
+  const codes = (entry: TimestampRecord): string[] => lint([entry]).map((problem) => problem.code)
+
+  it('refuses a skew that was never measured as a number', () => {
+    expect(codes({ wall, clock: 'sandbox', kind: 'tick', skew_s: '7200' } as never)).toContain('skew-refused')
+    expect(codes({ wall, clock: 'sandbox', kind: 'tick', skew_s: Number.NaN })).toContain('skew-refused')
+    expect(codes({ wall, clock: 'sandbox', kind: 'tick', skew_s: 30 })).toEqual([])
+  })
+
+  it('refuses a record with no kind, the same way it refuses one with no clock', () => {
+    expect(codes({ wall, clock: 'sandbox' } as never)).toContain('no-kind')
+    expect(codes({ wall, clock: 'sandbox', kind: '   ' })).toContain('no-kind')
+  })
+
+  it('reads the null a Python-written record carries as "no tick"', () => {
+    // timestruct.py wrote `"mono": null` for a record with no counter. That is an
+    // absent tick, not a malformed one, and those files are on disk already.
+    expect(codes({ wall, clock: 'sandbox', kind: 'tick', mono: null } as never)).toEqual([])
+    expect(codes({ wall, clock: 'sandbox', kind: 'tick', mono: 1.5 })).toContain('mono-malformed')
+    expect(codes({ wall, clock: 'sandbox', kind: 'tick', mono: '1' } as never)).toContain('mono-malformed')
   })
 })

@@ -36,8 +36,13 @@ export interface RecordInput {
   [key: string]: unknown
 }
 
+/** The fields `record()` derives, which a caller's extra keys cannot replace. */
+const DERIVED = ['wall', 'clock', 'kind', 'mono', 'skew_s'] as const
+
 export function record({ kind, clock, at, zone = DEFAULT_ZONE, tick, skew, ...extra }: RecordInput): TimestampRecord {
-  const out: TimestampRecord = { wall: stamp(at, zone), clock, kind, ...extra }
+  const fields: Record<string, unknown> = { ...extra }
+  for (const key of DERIVED) delete fields[key]
+  const out = { ...fields, wall: stamp(at, zone), clock, kind } as TimestampRecord
   if (tick !== undefined) out.mono = tick
   if (skew !== undefined) out.skew_s = skew
   return out
@@ -45,11 +50,13 @@ export function record({ kind, clock, at, zone = DEFAULT_ZONE, tick, skew, ...ex
 
 export type ProblemCode =
   | 'no-clock'
+  | 'no-kind'
   | 'wall-missing'
   | 'wall-malformed'
   | 'wall-inconsistent'
   | 'mono-backwards'
   | 'mono-duplicate'
+  | 'mono-malformed'
   | 'skew-refused'
   | 'skew-warn'
 
@@ -78,6 +85,10 @@ export function lint(records: readonly TimestampRecord[], options: { tickKey?: s
     if (typeof clock !== 'string' || !clock.trim()) {
       problems.push({ record: index, code: 'no-clock', level: 'refused', message: 'no clock source' })
     }
+    const kind = entry.kind
+    if (typeof kind !== 'string' || !kind.trim()) {
+      problems.push({ record: index, code: 'no-kind', level: 'refused', message: 'no kind' })
+    }
 
     const wallProblem = stampProblem(entry.wall)
     if (wallProblem) {
@@ -86,25 +97,42 @@ export function lint(records: readonly TimestampRecord[], options: { tickKey?: s
     }
 
     const tick = entry[tickKey]
-    if (typeof tick === 'number') {
-      if (seen.has(tick)) {
-        problems.push({ record: index, code: 'mono-duplicate', level: 'refused', message: `mono ${tick} was already used` })
-      } else if (last !== null && tick <= last) {
-        problems.push({ record: index, code: 'mono-backwards', level: 'refused', message: `mono ${tick} does not advance past ${last}` })
+    // The Python dialect wrote `mono: null` for "no tick". That is an absent
+    // counter, not a broken one, and files already on disk carry it.
+    if (tick === null) {
+      // no tick
+    } else if (typeof tick === 'number') {
+      if (!Number.isSafeInteger(tick)) {
+        problems.push({ record: index, code: 'mono-malformed', level: 'refused', message: `mono is ${JSON.stringify(tick)}, not a whole number` })
+      } else {
+        if (seen.has(tick)) {
+          problems.push({ record: index, code: 'mono-duplicate', level: 'refused', message: `mono ${tick} was already used` })
+        } else if (last !== null && tick <= last) {
+          problems.push({ record: index, code: 'mono-backwards', level: 'refused', message: `mono ${tick} does not advance past ${last}` })
+        }
+        seen.add(tick)
+        last = Math.max(last ?? tick, tick)
       }
-      seen.add(tick)
-      last = Math.max(last ?? tick, tick)
     } else if (tick !== undefined) {
-      problems.push({ record: index, code: 'mono-backwards', level: 'refused', message: `mono is ${JSON.stringify(tick)}, not a number` })
+      problems.push({ record: index, code: 'mono-malformed', level: 'refused', message: `mono is ${JSON.stringify(tick)}, not a number` })
     }
 
     const skew = entry.skew_s
-    if (typeof skew === 'number') {
-      if (Math.abs(skew) > SKEW_REFUSE) {
-        problems.push({ record: index, code: 'skew-refused', level: 'refused', message: `clock off by ${Math.round(skew)}s - refused` })
-      } else if (Math.abs(skew) > SKEW_WARN) {
-        problems.push({ record: index, code: 'skew-warn', level: 'warn', message: `clock off by ${Math.round(skew)}s - carried with the record` })
-      }
+    // A skew that is not a number was never measured; `"7200"` from JSON, or
+    // NaN, must not read as "measured, and fine".
+    if (skew === undefined || skew === null) {
+      // unmeasured
+    } else if (typeof skew !== 'number' || !Number.isFinite(skew)) {
+      problems.push({
+        record: index,
+        code: 'skew-refused',
+        level: 'refused',
+        message: `skew_s is ${JSON.stringify(skew)}, not a measured number of seconds`,
+      })
+    } else if (Math.abs(skew) > SKEW_REFUSE) {
+      problems.push({ record: index, code: 'skew-refused', level: 'refused', message: `clock off by ${Math.round(skew)}s - refused` })
+    } else if (Math.abs(skew) > SKEW_WARN) {
+      problems.push({ record: index, code: 'skew-warn', level: 'warn', message: `clock off by ${Math.round(skew)}s - carried with the record` })
     }
   })
 
