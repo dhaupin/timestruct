@@ -1,12 +1,12 @@
 ---
-permalink: discussions/announcing-v1.0.1/
+permalink: discussions/announcing-v1.0.6/
 layout: default
-title: Announcing timestruct v1.0.1
+title: Announcing timestruct v1.0.6
 description: The shapes are frozen, the cut runs from a tag with no token, and the first consumer's test suite decided what landed before the freeze.
-version: 1.0.1
+version: 1.0.6
 ---
 
-# timestruct 1.0.1
+# timestruct 1.0.6
 
 A format earns a 1.0 by being useful to something other than its author. This one now has a consumer
 under test, and that test found a gap before the freeze rather than after it. That is the whole
@@ -52,7 +52,7 @@ real CLI in child processes over real stores:
 
 ## The cut itself
 
-`1.0.1` is the first release published by npm Trusted Publishing from `publish.yml`. No publish
+`1.0.6` is the first release published by npm Trusted Publishing from `publish.yml`. No publish
 token exists in this repository or in its secrets; the workflow exchanges a GitHub OIDC identity for
 the right to publish this one package, and the registry artifact carries a provenance attestation
 naming this repository and this workflow. The tag drives the ladder end to end: publish, cut the GH
@@ -61,10 +61,11 @@ and the tag all agree.
 
 ## What this release is not
 
-It is also not 1.0.0. That number was published once, in 2019, by a previous owner of this name, and
-the registry keeps the record even after the version is gone: npm refuses to publish a version that
-ever existed. The first cut therefore takes the next number. The tree is the same; only the version
-moved, and the changelog says so where the version is.
+It is not `1.0.0` either, and the reason is registry history rather than design. That number, and
+`1.0.1` through `1.0.5` with it, were published in 2019 by a previous owner of this name and
+unpublished since. npm keeps the record of a version that existed and refuses to publish it again,
+so the freeze takes the first free number in the line. The tree is the same one `1.0.0` would have
+carried; only the version moved, and the changelog says why where the version is.
 
 It is not a clock. A stamp cannot repair a machine whose clock is six days off; it can only make the
 deviance visible, measurable, and attributable - and then let a policy refuse it.
