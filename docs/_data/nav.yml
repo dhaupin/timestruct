@@ -18,12 +18,10 @@
 
 - title: Guides
   items:
-  - title: Why a shell
+  - title: Why
     url: /why/
-  - title: What it is
-    url: /what/
-  - title: How to adopt
-    url: /how/
+  - title: The six rules
+    url: /rules/
 
 - title: Reference
   items:
