@@ -24,6 +24,11 @@ name: test
 #     on unexplained drift) - no chrome, no network. Seed the home once with
 #     `eyestruct init`; canon is CI-cut by eyestruct's own ratify lane (a push
 #     battery proposes, it never cuts canon).
+#   backstruct - WIRED. The compat surface: every shim and tolerance this tree
+#     carries, each with a proof and the date it dies, gated by `back.json`. A
+#     passed date, a shim whose code annotation went missing, and a proof that
+#     does not run are all red. Install-on-demand with an exact pin: it is a
+#     dev-time gate, never a runtime dependency.
 #   govstruct  - n/a for a plain site (registry/compliance); it governs the
 #     FAMILY roster, not an individual stamped site.
 #
@@ -94,6 +99,18 @@ jobs:
       # The derived surfaces must be current: docs/_config.yml,
       # docs/freestruct.config.yml, web/ssr.config.js, robots.txt,
       # site.webmanifest. `--check` refuses drift (run `coreforge sync` locally).
+      # backstruct reads back.json: every entry names a replacement, a proof and
+      # the date it dies, and the gate refuses either half of the pair - an entry
+      # with no annotation in the code, or an annotation with no entry. It runs
+      # after the build because the proofs import dist/.
+      - name: Install backstruct (pinned, armed by back.json)
+        if: ${{{{ hashFiles('back.json') != '' }}}}
+        run: npm install --no-save --no-audit --no-fund backstruct@1.1.0
+
+      - name: backstruct check (every shim has a date and a proof)
+        if: ${{{{ hashFiles('back.json') != '' }}}}
+        run: node node_modules/backstruct/bin/backstruct.mjs check
+
       - name: Derived surfaces are current (coreforge sync --check)
         run: npx --no-install coreforge sync --check
 

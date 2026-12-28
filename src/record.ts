@@ -97,6 +97,7 @@ export function lint(records: readonly TimestampRecord[], options: { tickKey?: s
     }
 
     const tick = entry[tickKey]
+    // BACKSTRUCT: mono-null
     // The Python dialect wrote `mono: null` for "no tick". That is an absent
     // counter, not a broken one, and files already on disk carry it.
     if (tick === null) {

@@ -1,0 +1,24 @@
+{
+  "spec": 1,
+  "project": "timestruct",
+  "untilScheme": "date",
+  "scan": [
+    { "glob": "src/**/*.ts", "comment": "//" },
+    { "glob": "timestruct.py", "comment": "#" }
+  ],
+  "entries": [
+    {
+      "id": "mono-null",
+      "kind": "shim",
+      "what": "a record whose mono is null is read as a record with no tick",
+      "replace": null,
+      "since": "2026-12-19",
+      "until": "2027-06-01",
+      "why": "the Python dialect wrote mono: null for \"no tick\" until 0.4.x fixed it, and the files it wrote are already on disk",
+      "proof": "proofs/mono-null.mjs",
+      "code": ["src/record.ts"],
+      "owner": "@dhaupin"
+    }
+  ],
+  "tombstones": []
+}

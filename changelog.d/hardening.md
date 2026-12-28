@@ -23,3 +23,12 @@
   the old number - the crash the class is named for.
 - `MonoTick` names a directory where the counter should be, instead of passing
   up a raw `EISDIR` that describes the syscall rather than the mistake.
+
+- `probes/` is committed: one case per hostile input this branch was hardened
+  against, each asserting only the verdict. `npm run probes` runs it alone, and
+  the unit suite includes it, so the next pass starts from the list instead of
+  from a blank page.
+- `back.json` registers the one compat shape this package carries - `mono: null`
+  from the Python dialect - with a proof that runs both halves and the date it
+  dies (2027-06-01). `backstruct check` gates it in CI, pinned and dev-only, so
+  the package still has no runtime dependency.
