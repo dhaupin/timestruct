@@ -42,7 +42,7 @@ export default {
   description:
     'A wire format, a logical order, and a linter for records whose provenance is missing.',
   url: 'https://timestruct.creadev.org',
-  docsOnly: true,
+  docsOnly: false,
   // Which registries this tree publishes to: npm is the default, and the
   // publish lane is rendered from the set.
   // refuseZero: the 0.x publish refusal, opt-in. Off, because most projects
@@ -65,7 +65,10 @@ export default {
   // --- docs ---------------------------------------------------------------
   // docsUrl is the full public docs URL; docsHost is the Jekyll `url` (the
   // freestruct layer reads host + path separately).
-  profile: 'docs',
+  // landing: a public front door plus the docs half. A library whose whole
+  // argument is a wire format needs a page to make the argument on, and the
+  // docs half is reference, not rhetoric.
+  profile: 'landing',
 
   mount: {
     path: '/',
@@ -135,10 +138,8 @@ export default {
   // renders the text link).
   nav: [
     { label: 'Home', to: '/', end: true, group: 'site' },
+    { label: 'Rules', to: '/rules', group: 'site' },
     { label: 'Why', to: '/why', group: 'site' },
-    { label: 'What', to: '/what', group: 'site' },
-    { label: 'How', to: '/how', group: 'site' },
-    { label: 'Kit', to: '/kit', group: 'site' },
     { label: 'Docs', href: 'https://docs.creadev.org/timestruct', group: 'out' },
     ...(npmUrl ? [{ label: 'npm', href: npmUrl, group: 'out' }] : []),
     { label: 'GitHub', href: 'https://github.com/dhaupin/timestruct', group: 'out' },
@@ -165,9 +166,19 @@ export default {
       priority: '1.0',
       changefreq: 'monthly',
       meta: {
-        title: 'timestruct',
+        title: 'timestruct - a clock that names itself',
         description:
-          'A wire format, a logical order, and a linter for records whose provenance is missing.',
+          'A wire format for records, a logical order that survives a crash, and a linter that refuses a record whose clock is missing.',
+      },
+    },
+    {
+      path: '/rules',
+      priority: '0.9',
+      changefreq: 'monthly',
+      meta: {
+        title: 'The six rules - ordering is logical, never temporal',
+        description:
+          'Ordering is logical, both halves or neither, every record names its clock, measure the deviance, and human times are constraints.',
       },
     },
     {
@@ -175,39 +186,9 @@ export default {
       priority: '0.8',
       changefreq: 'monthly',
       meta: {
-        title: 'Why a shell - one identity, not three copies',
+        title: 'Why - four answers to "what time is it", six days apart',
         description:
-          'A site is built by three tools and the identity is copied into each. What that costs a team, and the four things the shell does about it.',
-      },
-    },
-    {
-      path: '/what',
-      priority: '0.8',
-      changefreq: 'monthly',
-      meta: {
-        title: 'What the shell is - identity, pack, generated set, gates',
-        description:
-          'The parts: one identity file, one theme pack, the surfaces sync generates from them, the gates that refuse drift, and the six hooks a site owns.',
-      },
-    },
-    {
-      path: '/how',
-      priority: '0.8',
-      changefreq: 'monthly',
-      meta: {
-        title: 'How a site joins the shell - five steps to a green check',
-        description:
-          'Stamp, rebrand, write, gate, ship: one command per step, and the receipt each one should print.',
-      },
-    },
-    {
-      path: '/kit',
-      priority: '0.6',
-      changefreq: 'monthly',
-      meta: {
-        title: 'Style guide - every primitive the shell ships',
-        description:
-          'Color, type, forms, feedback, overlays, media, tooltips, and icons on one page: the theme as a contract you can look at.',
+          'One agent, one evening, four clocks, six days of spread. Each answer was authoritative from where it sat, which is the problem.',
       },
     },
     {
@@ -216,7 +197,7 @@ export default {
       changefreq: 'yearly',
       meta: {
         title: 'Terms | timestruct',
-        description: 'Terms of use for the shell and this site: what you may build with it, and the warranty it does not carry.',
+        description: 'Terms of use: what you may build with this, and the warranty it does not carry.',
       },
     },
     {
@@ -225,7 +206,7 @@ export default {
       changefreq: 'yearly',
       meta: {
         title: 'Privacy | timestruct',
-        description: 'What this site collects: nothing hidden, no tracking states to find, and no third-party script reading your page.',
+        description: 'What this site collects: nothing hidden, no tracking, no third-party script reading your page.',
       },
     },
   ],

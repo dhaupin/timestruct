@@ -43,14 +43,16 @@
     "release:check": "coreforge publish declare --check",
     "selftest": "npm run build:lib && node dist/cli.js selftest",
     "docs": "cd docs && bundle exec jekyll build",
-    "prepublishOnly": "npm run build:lib && npx vitest run && npm run sync:check"
+    "prepublishOnly": "npm run build:lib && npx vitest run && npm run sync:check",
+    "build:web": "npm run build --prefix web"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
-    "coreforge": "^1.11.1",
+    "coreforge": "1.11.1",
     "packstruct": "1.1.5",
     "typescript": "^5.7.2",
-    "vitest": "^3.0.5"
+    "vitest": "^3.0.5",
+    "poststruct": "1.7.0"
   },
   "publishConfig": {
     "access": "public"
