@@ -1,0 +1,24 @@
+{
+  "name": "timestruct",
+  "version": "0.1.0",
+  "description": "One timestamp, two halves, and a clock that names itself - a wire format, a logical order, and a linter for records whose provenance is missing",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "timestruct": "dist/cli.js" },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist", "src", "timestruct.py", "README.md"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest --run",
+    "selftest": "npm run build && node dist/cli.js selftest",
+    "prepublishOnly": "npm run build && npx vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  }
+}
