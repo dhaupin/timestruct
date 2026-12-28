@@ -49,7 +49,7 @@
   "devDependencies": {
     "@types/node": "^22.10.2",
     "coreforge": "1.11.1",
-    "packstruct": "1.1.5",
+    "packstruct": "1.2.0",
     "typescript": "^5.7.2",
     "vitest": "^3.0.5",
     "poststruct": "1.7.0"
