@@ -23,6 +23,6 @@ Newest first by version. A row appears when its post does, and its live cell fli
 
 | post | version | live |
 | --- | --- | --- |
-| [Announcing v0.9.0](/timestruct/discussions/announcing-v0.9.0/) | 0.9.0 | staged - not on npm yet |
+| [Announcing v0.9.0](/timestruct/discussions/announcing-v0.9.0/) | 0.9.0 | 2026-12-28 on npm |
 
 `check-discussion` refuses a post with no row, a row with no post, and a `live` cell that is neither a dated `on npm` nor `staged - not on npm yet`.
