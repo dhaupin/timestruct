@@ -45,7 +45,8 @@
     "test": "npm run check && npm run test:units",
     "test:units": "vitest --run",
     "update": "coreforge update",
-    "update:check": "coreforge update --check"
+    "update:check": "coreforge update --check",
+    "probes": "vitest --run probes"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
