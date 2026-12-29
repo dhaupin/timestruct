@@ -45,15 +45,17 @@
     "test": "npm run check && npm run test:units",
     "test:units": "vitest --run",
     "update": "coreforge update",
-    "update:check": "coreforge update --check"
+    "update:check": "coreforge update --check",
+    "probes": "vitest --run probes"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "backstruct": "1.1.0",
     "coreforge": "1.11.3",
     "packstruct": "1.2.0",
+    "poststruct": "1.7.0",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2",
-    "poststruct": "1.7.0"
+    "vitest": "^5.1.2"
   },
   "publishConfig": {
     "access": "public"

@@ -5,11 +5,13 @@ The rule this file exists to enforce: ordering is logical, never temporal. So ev
 carries a monotonic counter for order and a wall stamp for humans, and the wall stamp names
 the clock that produced it, because an unlabelled timestamp is a rumour.
 """
-import json, os, tempfile, time
+import json, os, re, tempfile, time
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 WIRE = "%Y-%m-%dT%H:%M:%SZ"
+# The two-half shape, so a wall is checked as a format and not by substring.
+WALL_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z \([^)]+\)$")
 SKEW_WARN, SKEW_REFUSE = 60, 3600
 
 
@@ -52,9 +54,23 @@ class MonoTick:
         return self.n
 
 
+# `skew_s` stays a caller field: it is a measurement they took, not one this
+# module derives. The halves the clock wrote are the ones that cannot be replaced.
+RESERVED = ("wall", "kind", "clock", "mono")
+
+
 def record(kind, clock_source, tick=None, zone="America/New_York", **extra):
-    return {"mono": tick, "wall": stamp(zone=zone), "kind": kind,
-            "clock": clock_source, **extra}
+    """A record whose halves come from the clock, not from the caller.
+
+    `extra` may add fields; it cannot replace `wall`, `kind`, `clock` or `mono`,
+    and `mono` is omitted when no tick was taken - `"mono": null` is a counter the
+    TypeScript linter has to special-case, and an absent one is not a value.
+    """
+    out = {"wall": stamp(zone=zone), "kind": kind, "clock": clock_source,
+           **{k: v for k, v in extra.items() if k not in RESERVED}}
+    if tick is not None:
+        out["mono"] = tick
+    return out
 
 
 def lint(records, tick_key="mono"):
@@ -63,17 +79,25 @@ def lint(records, tick_key="mono"):
     for i, r in enumerate(records):
         if not r.get("clock"):
             problems.append(f"record {i}: no clock source")
-        w = r.get("wall", "")
-        if not w.endswith("Z)") and " (" not in w:
+        if not r.get("kind"):
+            problems.append(f"record {i}: no kind")
+        w = r.get("wall")
+        if not isinstance(w, str) or not WALL_RE.match(w):
             problems.append(f"record {i}: wall is not the two-half format")
         m = r.get(tick_key)
         if m is not None:
-            if m <= last:
+            if not isinstance(m, int) or isinstance(m, bool):
+                problems.append(f"record {i}: mono {m!r} is not a whole number")
+            elif m <= last:
                 problems.append(f"record {i}: mono {m} does not advance past {last}")
-            last = m
+            else:
+                last = m
         sk = r.get("skew_s")
-        if sk is not None and abs(sk) > SKEW_REFUSE:
-            problems.append(f"record {i}: clock off by {sk:.0f}s - refused")
+        if sk is not None:
+            if not isinstance(sk, (int, float)) or isinstance(sk, bool):
+                problems.append(f"record {i}: skew_s {sk!r} is not a measured number of seconds")
+            elif abs(sk) > SKEW_REFUSE:
+                problems.append(f"record {i}: clock off by {sk:.0f}s - refused")
     return problems
 
 

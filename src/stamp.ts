@@ -81,9 +81,15 @@ export function now(): Date {
 
 export function stamp(at: Date = now(), zone: string = DEFAULT_ZONE): string {
   if (Number.isNaN(at.getTime())) throw new Error('timestruct: stamp needs a real instant, got an invalid Date')
-  const instant = new Date(`${atSecond(at)}`)
-  const { local, abbrev } = reading(instant, zone)
-  return `${atSecond(instant)} (${zone} ${local}, ${abbrev})`
+  const instantText = atSecond(at)
+  // The wire format carries a four-digit year. An instant outside it serialises
+  // as `+275760-09-13T00:00:00Z`, which this module's own reader refuses, so it
+  // is refused here instead of written as a stamp nobody can parse back.
+  if (!INSTANT_RE.test(instantText)) {
+    throw new Error(`timestruct: ${instantText} is outside the wire format (years 0000-9999)`)
+  }
+  const { local, abbrev } = reading(new Date(instantText), zone)
+  return `${instantText} (${zone} ${local}, ${abbrev})`
 }
 
 /**
@@ -104,7 +110,13 @@ export function parseStamp(text: string): Stamp | null {
   if (Number.isNaN(instant.getTime()) || atSecond(instant) !== instantText) return null
   const actual = reading(instant, zone)
   if (actual.local !== local) return null
-  return { instant, zone, local, date: actual.date, abbrev, text: `${instantText} (${zone} ${local}, ${abbrev})` }
+  // The abbreviation is a reading, not an input: `Intl` names it, and the name
+  // can differ between ICU versions for the same zone, so a stamp written
+  // elsewhere is not refused over it. It is *corrected* instead - the returned
+  // half is the one this zone reads at this instant, never the one the text
+  // claimed - so `parseStamp(text).text` is the canonical form of the stamp and
+  // a wrong abbreviation cannot travel on as if it were measured.
+  return { instant, zone, local, date: actual.date, abbrev: actual.abbrev, text: `${instantText} (${zone} ${local}, ${actual.abbrev})` }
 }
 
 /** Why a stamp cannot be trusted, named, or `null` when it can. */
@@ -113,8 +125,15 @@ export function stampProblem(text: unknown): string | null {
   if (INSTANT_RE.test(text.trim())) return 'wall has no local half; a bare instant is not the two-half format'
   const match = STAMP_RE.exec(text.trim())
   if (!match) return 'wall is not the two-half format'
-  const zone = match[2] ?? ''
+  const [, instantText = '', zone = '', local = ''] = match
   if (!isZone(zone)) return `wall names zone "${zone}", which is not an IANA zone`
-  if (!parseStamp(text)) return `wall halves disagree: ${zone} does not read ${match[3]} at ${match[1]}`
+  const instant = new Date(instantText)
+  if (Number.isNaN(instant.getTime()) || atSecond(instant) !== instantText) {
+    return `wall names ${instantText}, which is not a real instant`
+  }
+  const actual = reading(instant, zone)
+  if (actual.local !== local) return `wall halves disagree: ${zone} does not read ${local} at ${instantText}`
+  // A stale abbreviation is corrected by `parseStamp`, not refused: the instant
+  // and the local reading are the halves that carry the fact.
   return null
 }
